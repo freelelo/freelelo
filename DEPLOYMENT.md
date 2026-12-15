@@ -130,17 +130,28 @@ After the first deployment:
 git init -b main
 git add .
 git commit -m "Initial commit: Free Lelo"
-gh repo create arfadevin/free-lelo --public --source=. --remote=origin --push
+gh repo create freelelo --public --source=. --remote=origin --push
 ```
 
 If the repository already exists, add the remote and push:
 
 ```bash
-git remote add origin https://github.com/arfadevin/free-lelo.git
+git remote add origin https://github.com/freelelo/freelelo.git
 git push -u origin main
 ```
 
-### 6.2 Add GitHub Actions secrets
+### 6.2 Choose one automatic deployment pipeline
+
+This project supports two pipelines, but only one should auto-deploy on every push:
+
+- **Cloudflare Workers Builds (recommended here):** Cloudflare Dashboard → the `freelelo` Worker → Settings → Builds & deployments → connect `freelelo/freelelo`. Set the deploy command to:
+  ```bash
+  npx wrangler d1 migrations apply free-lelo-db --remote && npx wrangler deploy
+  ```
+  This applies migrations and deploys in one step.
+- **GitHub Actions:** kept as a manual fallback in `.github/workflows/deploy.yml`. Use GitHub → Actions → **Deploy to Cloudflare Workers (manual fallback)** → Run workflow. Enable push triggers only if you are not using Cloudflare Workers Builds.
+
+### 6.3 Add GitHub Actions secrets (only for the manual fallback)
 
 Go to GitHub → Repository → **Settings → Secrets and variables → Actions → New repository secret** and add:
 
@@ -156,7 +167,7 @@ Go to GitHub → Repository → **Settings → Secrets and variables → Actions
 
 > Note: the GitHub Actions `CLOUDFLARE_API_TOKEN` is used by Wrangler to deploy the Worker and apply D1 migrations. It needs at least Worker Scripts: Edit, D1: Edit, and Account/Zone read access. The token saved as a **Worker secret** with the same name is the DNS-only token used by the application runtime; you may use a separate scoped token for it.
 
-### 6.3 Automatic deployment
+### 6.4 Automatic deployment
 
 After the first push to `main`, the workflow `.github/workflows/deploy.yml` runs automatically:
 
@@ -167,11 +178,11 @@ After the first push to `main`, the workflow `.github/workflows/deploy.yml` runs
 
 You can also trigger a deploy manually from GitHub → **Actions → Deploy to Cloudflare Workers → Run workflow**.
 
-### 6.4 Attach the custom domain (root website)
+### 6.5 Attach the custom domain (root website)
 
 `workers_dev = true` is enabled in `wrangler.toml`, so the Worker is available on its `*.workers.dev` URL after the first deploy. To serve it on the root domain:
 
-1. Cloudflare Dashboard → Workers & Pages → `free-lelo` → Settings → Domains & Routes → Add Custom Domain → enter `lf1.in`.
+1. Cloudflare Dashboard → Workers & Pages → `freelelo` → Settings → Domains & Routes → Add Custom Domain → enter `lf1.in`.
 2. Do **not** create a wildcard route for `*.lf1.in`; customer subdomains must resolve to their own hosting providers.
 
 ---

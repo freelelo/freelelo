@@ -1,8 +1,8 @@
-name: Deploy to Cloudflare Workers
+name: Deploy to Cloudflare Workers (manual fallback)
 
+# Cloudflare Workers Builds is the primary automatic deployment pipeline.
+# Keep this workflow manual to avoid two deployments on every push.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
